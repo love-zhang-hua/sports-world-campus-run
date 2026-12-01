@@ -33,3 +33,23 @@ assert.equal(vm.runInContext('referenceGait(8).supported',box),true);
 assert.equal(vm.runInContext('referenceGait(NaN)',box),null);
 assert.ok(vm.runInContext('(()=>{$("speed").value="20";info();return $("gaitReference").textContent.includes("超出研究速度范围")})()',box));
 console.log('PASS published factor-of-two conversion, monotone speed response, unsupported-range warning, gait identity and DEM summary');
+
+assert.match(vm.runInContext('formatResult("preview",{distance_m:2010,duration_s:1112,steps:2512,cadence_spm:136})',box), /步幅 未显示 · 步数 2512 步/);
+assert.match(vm.runInContext('formatResult("preview",{steps:0})',box), /步数 0 步/);
+const comparison=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/run-comparison.json'),'utf8'));
+assert.ok(activity.includes('"/run-comparison.json".equals(path)'));
+assert.ok(comparison.every(r=>r.length===3));
+assert.deepEqual(comparison[1],['步频均值（步/分）','136','162']);
+assert.deepEqual(comparison[2],['步频范围（步/分）','11–253','162–240']);
+(async()=>{
+ const panel=elements.get('comparison'),host=elements.get('comparisonRows');
+ panel.open=true;panel.dataset={};
+ box.fetch=async url=>{assert.equal(url,'run-comparison.json');return {ok:true,json:async()=>comparison};};
+ box.document.createElement=()=>({children:[],appendChild(c){this.children.push(c);},insertRow(){const tr=box.document.createElement();this.children.push(tr);return tr;}});
+ host.replaceChildren=table=>{host.table=table;};
+ await panel.ontoggle();
+ assert.equal(host.table.children.length,comparison.length);
+ const row=host.table.children[5];
+ assert.deepEqual(row.children.map(c=>c.textContent),['步数','2512','未显示']);
+ console.log('PASS offline comparison table and partial preview fields');
+})().catch(err=>{console.error(err);process.exitCode=1;});

@@ -4,6 +4,8 @@
 
 ## Windows 电脑版 1.7.1
 
+当前源码在 Windows 路线参数和 Android 路线页增加了「截图数据对照」。两端读取同一份[匿名摘要](android-virtualrun/assets/run-comparison.json)，不含原图、账号、时间地点或位置轨迹。前六张图合为一条参考记录，最后一张单列为脚本输出。空值表示截图未显示，不代表零；两条记录不用于拟合或修改提交数据。此改动不包含在下方已有的 1.7.1 安装包中。
+
 下载 [SportsRoute-1.7.1-Setup.exe](https://github.com/love-zhang-hua/sports-world-campus-run/releases/latest/download/SportsRoute-1.7.1-Setup.exe)，适用于 Windows 10/11 64位；按向导安装后从桌面打开。无需另外安装 Python、Rust 或 Android 模拟器。[安装、卸载和参数说明](docs/WINDOWS.md)。
 
 本版按跑步论文修正速度—步频参考，步幅与步数随速度一致计算；两组匿名记录保留用于核对，不再混合拟合。爬升来自路线高程。[论文、数据审查与适用范围](docs/MODEL_EVIDENCE.md)。Windows 版不能替代 Android 系统的模拟定位提供者；Android 1.7.1 同步配速参考和路线地形功能。

@@ -559,6 +559,22 @@ impl App {
             let gait=route_planner::gait(1000.0/mid_pace.max(1.0),0.0);
             ui.label(format!("群体参考：{:.1} km/h · {:.0} 步/分 · {:.0} 厘米/步",3600.0/mid_pace.max(1.0),gait.cadence,gait.stride*100.0));
             ui.small("论文群体参考，非个人最优步频；研究范围约3:34–10:10/km。热量和功率仍是估算。");
+            ui.collapsing("截图数据对照", |ui| {
+                let snapshot = include_str!("../../android-virtualrun/assets/run-comparison.json");
+                if let Ok(rows) = serde_json::from_str::<Vec<[Option<&str>; 3]>>(snapshot) {
+                    egui::Grid::new("run_screenshot_comparison").striped(true).show(ui, |ui| {
+                        for row in rows {
+                            for cell in row {
+                                ui.label(cell.unwrap_or("未显示"));
+                            }
+                            ui.end_row();
+                        }
+                    });
+                    ui.small("两次不同的记录；范围为页面标注的最小值至最大值。");
+                } else {
+                    ui.label("无法读取内置对照数据。");
+                }
+            });
             if !(1.64..=4.68).contains(&(1000.0/mid_pace.max(1.0))) {
                 ui.small("当前速度超出研究范围，步频使用边界估计。");
             }
